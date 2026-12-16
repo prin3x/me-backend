@@ -66,8 +66,13 @@ export class RoomsController {
   @Roles([ADMIN_ROLES.USER, ADMIN_ROLES.ADMIN])
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Get('/floor/:floor')
-  findByFloor(@Param('floor') floor) {
-    return this.roomsService.findByFloor(floor);
+  findByFloor(
+    @Param('floor') floor,
+    @Query('enabledOnly') enabledOnly?: string,
+  ) {
+    // Booking calendars pass ?enabledOnly=true so disabled rooms aren't
+    // offered; without it (e.g. admin) every room is returned as before.
+    return this.roomsService.findByFloor(floor, enabledOnly === 'true');
   }
 
   @Roles([ADMIN_ROLES.USER, ADMIN_ROLES.ADMIN])

@@ -179,15 +179,13 @@ export class RoomsService {
     return rtn.items;
   }
 
-  async findByFloor(_floor: string): Promise<Room[]> {
-    if (_floor === '0')
-      return await this.repo.find({
-        order: {
-          order: 'ASC',
-        },
-      });
+  /** Rooms on a floor ('0' = every floor), optionally only enabled ones. */
+  async findByFloor(_floor: string, enabledOnly = false): Promise<Room[]> {
+    const where: Record<string, unknown> = {};
+    if (_floor !== '0') where.floor = _floor;
+    if (enabledOnly) where.status = ROOM_STATUS.ENABLED;
     return await this.repo.find({
-      where: { floor: _floor },
+      where,
       order: {
         order: 'ASC',
       },
