@@ -154,6 +154,6 @@ export function ResizeUploadedImages(maxSize: number): Type<NestInterceptor> {
 /** Longest side, in pixels, per kind of upload. */
 export const IMAGE_MAX_SIZE = {
   staffPhoto: 400, // shown as 50px avatars and on the profile page
-  content: 1200, // posts, rooms, editor images
+  content: 1600, // posts, rooms, editor images (matches the existing-upload shrink)
   banner: 1600, // home-page carousel, shown full width
 } as const;
