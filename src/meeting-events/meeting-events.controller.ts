@@ -76,7 +76,10 @@ export class MeetingEventsController {
   @Roles([ADMIN_ROLES.USER])
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.meetingEventsService.remove(+id);
+  remove(
+    @Param('id', ParseIntPipe) id: number,
+    @AuthPayload() user: IAuthPayload,
+  ) {
+    return this.meetingEventsService.remove(id, user);
   }
 }

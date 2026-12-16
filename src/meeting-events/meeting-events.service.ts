@@ -1,5 +1,7 @@
 import {
   BadRequestException,
+  ForbiddenException,
+  HttpException,
   Injectable,
   Logger,
   NotFoundException,
@@ -190,6 +192,7 @@ export class MeetingEventsService {
         where: { id },
       });
       if (!newEvent) throw new NotFoundException('Not found');
+      this.assertOwner(newEvent, user);
 
       newEvent.title = updateMeetingEventDto.title;
       newEvent.description = updateMeetingEventDto.description;
@@ -241,8 +244,18 @@ export class MeetingEventsService {
     return newEvent;
   }
 
-  async remove(id: number) {
+  async remove(id: number, user: IAuthPayload) {
+    const event = await this.repo.findOne({ where: { id } });
+    if (!event) throw new NotFoundException('Not found');
+    this.assertOwner(event, user);
     return this.repo.delete(id);
+  }
+
+  /** Only the person who made a booking may change or delete it. */
+  private assertOwner(event: MeetingEvent, user: IAuthPayload) {
+    if (Number(event.createdBy) !== Number(user?.id)) {
+      throw new ForbiddenException('You can only change your own bookings');
+    }
   }
 
   private logBookingError(fn: string, error: unknown, context: string) {
@@ -250,8 +263,9 @@ export class MeetingEventsService {
     this.logger.error(`Fn: ${fn} failed — ${message}, ${context}`);
   }
 
-  private toBookingException(error: unknown): BadRequestException {
+  private toBookingException(error: unknown): HttpException {
     if (error instanceof BadRequestException) return error;
+    if (error instanceof ForbiddenException) return error;
     if (error instanceof NotFoundException) {
       return new BadRequestException(this.getErrorMessage(error));
     }

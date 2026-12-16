@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { StaffContactsService } from '@/staff-contacts/staff-contacts.service';
@@ -14,6 +14,7 @@ describe('MeetingEventsService', () => {
   const repo = {
     findOne: jest.fn(),
     save: jest.fn(),
+    delete: jest.fn(),
     manager: { count: jest.fn() },
   };
   const user = { id: 1 } as any;
@@ -38,7 +39,7 @@ describe('MeetingEventsService', () => {
     }).compile();
 
     service = module.get<MeetingEventsService>(MeetingEventsService);
-    repo.findOne.mockResolvedValue({ id: 25, roomId: 4 });
+    repo.findOne.mockResolvedValue({ id: 25, roomId: 4, createdBy: 1 });
   });
 
   it('should be defined', () => {
@@ -94,16 +95,41 @@ describe('MeetingEventsService', () => {
       expect(repo.save).not.toHaveBeenCalled();
     });
 
+    it("rejects changes to someone else's booking", async () => {
+      repo.findOne.mockResolvedValue({ id: 25, roomId: 4, createdBy: 2 });
+      jest.spyOn(service, 'findInterval').mockResolvedValue(undefined);
+
+      await expect(
+        service.update(25, dto({ roomId: 3 }), user),
+      ).rejects.toThrow(ForbiddenException);
+      expect(repo.save).not.toHaveBeenCalled();
+    });
+
     it('rejects when the new room is already booked', async () => {
       repo.manager.count.mockResolvedValue(1);
       jest
         .spyOn(service, 'findInterval')
         .mockResolvedValue({ id: 99 } as MeetingEvent);
 
-      await expect(service.update(25, dto({ roomId: 7 }), user)).rejects.toThrow(
-        'Duplicated Booking',
-      );
+      await expect(
+        service.update(25, dto({ roomId: 7 }), user),
+      ).rejects.toThrow('Duplicated Booking');
       expect(repo.save).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('remove', () => {
+    it('deletes your own booking', async () => {
+      await service.remove(25, user);
+      expect(repo.delete).toHaveBeenCalledWith(25);
+    });
+
+    it("refuses to delete someone else's booking", async () => {
+      repo.findOne.mockResolvedValue({ id: 25, roomId: 4, createdBy: 2 });
+      await expect(service.remove(25, user)).rejects.toThrow(
+        ForbiddenException,
+      );
+      expect(repo.delete).not.toHaveBeenCalled();
     });
   });
 });
