@@ -5,6 +5,10 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import {
+  IMAGE_MAX_SIZE,
+  ResizeUploadedImages,
+} from 'utils/resize-uploaded-image';
 import { ConfigService } from '@nestjs/config';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { JwtAuthGuard } from 'auth/jwt-auth-guard';
@@ -20,7 +24,10 @@ export class UploadController {
     private readonly configService: ConfigService,
   ) {}
   @Post('image')
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(
+    FileInterceptor('file'),
+    ResizeUploadedImages(IMAGE_MAX_SIZE.content),
+  )
   uploadImage(@UploadedFile() file: Express.Multer.File) {
     return (
       this.configService.get('apiAssetURL') +

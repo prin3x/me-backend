@@ -11,6 +11,10 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import {
+  IMAGE_MAX_SIZE,
+  ResizeUploadedImages,
+} from 'utils/resize-uploaded-image';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { AuthPayload, IAuthPayload } from 'auth/auth.decorator';
 import { JwtAuthGuard } from 'auth/jwt-auth-guard';
@@ -32,7 +36,10 @@ export class CarouselController {
   @Roles(['admin'])
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Post()
-  @UseInterceptors(FileInterceptor('image'))
+  @UseInterceptors(
+    FileInterceptor('image'),
+    ResizeUploadedImages(IMAGE_MAX_SIZE.banner),
+  )
   create(
     @UploadedFile() image: Express.Multer.File,
     @Body() createPostDto,
@@ -71,7 +78,10 @@ export class CarouselController {
   @Roles(['admin'])
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Patch(':id')
-  @UseInterceptors(FileInterceptor('image'))
+  @UseInterceptors(
+    FileInterceptor('image'),
+    ResizeUploadedImages(IMAGE_MAX_SIZE.banner),
+  )
   update(
     @UploadedFile() image: Express.Multer.File,
     @Param('id') id: string,

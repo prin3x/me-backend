@@ -12,6 +12,10 @@ import {
   UploadedFiles,
   UseGuards,
 } from '@nestjs/common';
+import {
+  IMAGE_MAX_SIZE,
+  ResizeUploadedImages,
+} from 'utils/resize-uploaded-image';
 import { PostsService } from './posts.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
@@ -39,6 +43,7 @@ export class PostsController {
       { name: 'image', maxCount: 1 },
       { name: 'homeImage', maxCount: 1 },
     ]),
+    ResizeUploadedImages(IMAGE_MAX_SIZE.content),
   )
   create(
     @UploadedFiles()
@@ -89,6 +94,7 @@ export class PostsController {
       { name: 'image', maxCount: 1 },
       { name: 'homeImage', maxCount: 1 },
     ]),
+    ResizeUploadedImages(IMAGE_MAX_SIZE.content),
   )
   update(
     @Param('slug') slug: string,

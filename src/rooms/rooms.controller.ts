@@ -11,6 +11,10 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import {
+  IMAGE_MAX_SIZE,
+  ResizeUploadedImages,
+} from 'utils/resize-uploaded-image';
 import { RoomsService } from './rooms.service';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { UpdateRoomDto, UpdateRoomStatusDto } from './dto/update-room.dto';
@@ -32,7 +36,10 @@ export class RoomsController {
   @Roles(['admin'])
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Post()
-  @UseInterceptors(FileInterceptor('image'))
+  @UseInterceptors(
+    FileInterceptor('image'),
+    ResizeUploadedImages(IMAGE_MAX_SIZE.content),
+  )
   create(
     @UploadedFile() image: Express.Multer.File,
     @Body() createRoomDto: any,
@@ -85,7 +92,10 @@ export class RoomsController {
   @Roles(['admin'])
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Patch('/:id/')
-  @UseInterceptors(FileInterceptor('image'))
+  @UseInterceptors(
+    FileInterceptor('image'),
+    ResizeUploadedImages(IMAGE_MAX_SIZE.content),
+  )
   update(
     @UploadedFile() image: Express.Multer.File,
     @Param('id') id: string,

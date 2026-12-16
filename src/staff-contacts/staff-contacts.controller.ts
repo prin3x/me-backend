@@ -12,6 +12,10 @@ import {
   UseGuards,
   Req,
 } from '@nestjs/common';
+import {
+  IMAGE_MAX_SIZE,
+  ResizeUploadedImages,
+} from 'utils/resize-uploaded-image';
 import { StaffContactsService } from './staff-contacts.service';
 import { CreateStaffContactDto } from './dto/create-staff-contact.dto';
 import { UpdateStaffContactDto } from './dto/update-staff-contact.dto';
@@ -30,7 +34,10 @@ export class StaffContactsController {
   @Roles([ADMIN_ROLES.ADMIN])
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Post()
-  @UseInterceptors(FileInterceptor('image'))
+  @UseInterceptors(
+    FileInterceptor('image'),
+    ResizeUploadedImages(IMAGE_MAX_SIZE.staffPhoto),
+  )
   create(
     @UploadedFile() image: Express.Multer.File,
     @Body() createStaffContactDto: CreateStaffContactDto,
@@ -85,7 +92,10 @@ export class StaffContactsController {
   @Roles(['admin'])
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Patch('/:id')
-  @UseInterceptors(FileInterceptor('image'))
+  @UseInterceptors(
+    FileInterceptor('image'),
+    ResizeUploadedImages(IMAGE_MAX_SIZE.staffPhoto),
+  )
   update(
     @UploadedFile() image: Express.Multer.File,
     @Param('id') id: string,
@@ -100,7 +110,10 @@ export class StaffContactsController {
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Patch('/email/:email')
-  @UseInterceptors(FileInterceptor('image'))
+  @UseInterceptors(
+    FileInterceptor('image'),
+    ResizeUploadedImages(IMAGE_MAX_SIZE.staffPhoto),
+  )
   updateByEmail(
     @UploadedFile() image: Express.Multer.File,
     @Param('email') email: string,
