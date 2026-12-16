@@ -12,6 +12,7 @@ import { CreateMeetingEventDto } from './dto/create-meeting-event.dto';
 import { ListQueryMeetingDTO } from './dto/get-meeting-event.dto';
 import { UpdateMeetingEventDto } from './dto/update-meeting-event.dto';
 import { MeetingEvent } from './entities/meeting-event.entity';
+import { Room } from 'rooms/entities/room.entity';
 import { StaffContactsService } from '@/staff-contacts/staff-contacts.service';
 import { MEETING_STAFF_SELECT } from 'utils/list-select';
 
@@ -206,7 +207,18 @@ export class MeetingEventsService {
           )
         : new Date(updateMeetingEventDto.end);
       newEvent.type = updateMeetingEventDto.type;
+      if (
+        updateMeetingEventDto.roomId != null &&
+        updateMeetingEventDto.roomId !== newEvent.roomId
+      ) {
+        const roomExists = await this.repo.manager.count(Room, {
+          where: { id: updateMeetingEventDto.roomId },
+        });
+        if (!roomExists) throw new BadRequestException('Room not found');
+        newEvent.roomId = updateMeetingEventDto.roomId;
+      }
 
+      // Check the (possibly new) room for overlaps, excluding this booking.
       const conflict = await this.findInterval(
         updateMeetingEventDto.start,
         updateMeetingEventDto.end,
